@@ -1,0 +1,6 @@
+# Maintaining AI Coding Governance
+
+- Keep the [installable directory](skills/ai-coding-governance/) self-contained. A user may copy only that folder. Put maintainer material and test fixtures outside it.
+- For a routing or workflow change, replay a relevant [case](evals/README.md) and an unrelated request. Distinguish a manual walkthrough from observed model behavior.
+- For installation or invocation changes, keep the [English](README.md) and [Chinese](README.zh-CN.md) instructions aligned.
+- Run `python3 -I -B -m unittest discover -s tests -v` from this root. Use fictional inputs for public examples.
