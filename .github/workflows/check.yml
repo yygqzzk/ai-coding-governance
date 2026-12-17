@@ -4,6 +4,30 @@ permissions:
   contents: read
 
 jobs:
+  installer:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install the published ZIP twice in an isolated directory
+        shell: pwsh
+        run: |
+          $target = Join-Path $env:RUNNER_TEMP "test skills"
+          $python = if ($IsWindows) { "py" } else { "python3" }
+          $options = if ($IsWindows) { @("-3", "-I", "-B") } else { @("-I", "-B") }
+          foreach ($attempt in 1..2) {
+            & $python @options install.py --skills-dir $target
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+          if (!(Test-Path (Join-Path $target "ai-coding-governance/SKILL.md"))) {
+            throw "Missing installed skill"
+          }
+
   test:
     runs-on: ubuntu-latest
     timeout-minutes: 8

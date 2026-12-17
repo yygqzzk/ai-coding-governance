@@ -6,31 +6,57 @@
 
 这套 Skill 从一次真实任务出发。它会沿着用户操作找到代码入口、负责写入状态的模块和测试，检查现有文档在哪一步让人走错，再按项目需要调整指令、开发规范、测试流程或项目级 Skill。已有指引足够时，可以零改动。
 
-## 先看一个例子
+## 让 AI 帮你安装
 
-预约取消和超时都可能释放同一个名额。原来的开发指引只提到了超时任务，还给了一条能成功退出却匹配不到任何用例的测试命令。
+把下面这句话发给能联网并操作本机文件的编程助手。
 
-| 观察到的问题 | 可落地的改动 | 验收方式 |
-| --- | --- | --- |
-| 只看 `worker.py` 会漏掉用户取消 | 在现有入口把超时和取消都指向 `Store.release`，说明一个预约最多归还一个名额 | 从任一入口都能找到另一条路径和共享写入点 |
-| 测试筛选条件写成了 `spec_*.py` | 修正现有命令，检查实际运行的用例 | 原命令匹配 0 项，修正后运行 1 项 |
-| 现有测试只覆盖先取消再超时 | 测试在范围内时补相反顺序，检查最终可用名额 | 两种顺序都只归还一次。并发和真实数据库仍需单独验证 |
+```text
+请为当前编程工具安装 ai-coding-governance 并验证能否识别。按这份指南操作 https://raw.githubusercontent.com/yygqzzk/ai-coding-governance/main/INSTALL.md
+```
 
-[示例项目](evals/README.md)可以在本机生成。另一个例子只有一份脚本，改对 README 里的文件名就够了。
+装好后，在目标项目打开新会话，试试这句话。
 
-## 快速开始
+```text
+用 ai-coding-governance 检查这个项目的开发指引和测试，指出容易漏掉的调用方和容易选错的验证命令。只给建议，不改文件。
+```
 
-任选下方一种方式，在目标项目打开新会话，按名称选择 `ai-coding-governance`，或者让 Agent 读取它的 `SKILL.md`。再说明本次治理范围。
+## 免安装体验
 
-> **只读诊断**　从最近一次缺陷修复和一条跨模块调用出发，找出会让 Agent 选错入口或漏测的地方。按风险给出路径、证据、最小改法和验收条件，不改文件。
+```text
+按这份指南诊断当前项目，列出优先解决的问题和证据。不安装，不改文件。https://github.com/yygqzzk/ai-coding-governance/releases/latest/download/ai-coding-governance.md
+```
 
-> **限定范围落地**　直接整理当前项目的 AI 开发指令和架构文档。按真实业务入口写清谁能修改状态、哪些调用方受影响，只改文档，保留现有工作区改动。
+如果助手无法访问链接，可以上传[单文件指南](https://github.com/yygqzzk/ai-coding-governance/releases/latest/download/ai-coding-governance.md)和相关项目文件。
 
-> **治理和验证**　根据反复发生的错误，优化项目指令、测试与本地 Skill。可以改测试和检查脚本，跑受影响的检查。列出哪些结论只在本地成立，哪些还缺集成证据。
+## 用脚本安装
+
+[安装脚本](install.py)只依赖 Python 3.9+ 标准库。它会校验指定发布包的 SHA-256，保留相同版本，遇到本地改动或软链接时停止。以下命令默认装到 `~/.agents/skills/`。Claude Code 用户可在 Python 命令末尾加 `--agent claude-code`，macOS 和 Linux 上要写在右括号前。其他工具可查[安装目录表](INSTALL.md)。
+
+**macOS 和 Linux** 用户可先查看脚本，再运行以下命令。
+
+```sh
+(f=$(mktemp) && trap 'rm -f "$f"' EXIT && curl -fsSL https://raw.githubusercontent.com/yygqzzk/ai-coding-governance/main/install.py -o "$f" && python3 -I -B "$f")
+```
+
+**Windows PowerShell** 用户可通过 Python 启动器安装。
+
+```powershell
+$file = New-TemporaryFile -ErrorAction Stop
+try {
+    Invoke-WebRequest -UseBasicParsing -Uri 'https://raw.githubusercontent.com/yygqzzk/ai-coding-governance/main/install.py' -OutFile $file.FullName -ErrorAction Stop
+    py -3 -I -B $file.FullName
+} finally {
+    Remove-Item -LiteralPath $file.FullName
+}
+```
+
+单独下载脚本后，可先用 `python3 -I -B install.py --dry-run` 预览位置。安装后打开新会话，在技能列表中查找 `ai-coding-governance`。
+
+## 其他安装方式
 
 ### 用 skills CLI 安装
 
-准备 Node.js 22.20+，在**目标项目**里运行以下命令。第一条列出可用的 Skill，第二条以 Claude Code 为例安装。将 `claude-code` 换成[对应工具的标识](https://github.com/vercel-labs/skills/blob/main/docs/agents.md)即可。
+这种方式从仓库默认分支安装。准备 Node.js 22.20+，在**目标项目**里运行以下命令。第一条列出可用的 Skill，第二条以 Claude Code 为例安装。将 `claude-code` 换成[对应工具的标识](https://github.com/vercel-labs/skills/blob/main/docs/agents.md)即可。
 
 ```sh
 npx skills@1.11.0 add yygqzzk/ai-coding-governance --list
@@ -92,6 +118,26 @@ python3 -I -B scripts/package_skill.py
 ```
 
 把下载的 `ai-coding-governance.md`（本地构建时位于 `dist/`）作为任务指引上传，并提供相关项目文件。单文件版包含两份参考指南和许可证。同目录的 ZIP 包含完整可安装目录。无法访问仓库的对话只能根据你提供的材料做判断。
+
+## 使用示例
+
+> **只读诊断**　从最近一次缺陷修复和一条跨模块调用出发，找出会让 Agent 选错入口或漏测的地方。按风险给出路径、证据、最小改法和验收条件，不改文件。
+
+> **限定范围落地**　直接整理当前项目的 AI 开发指令和架构文档。按真实业务入口写清谁能修改状态、哪些调用方受影响，只改文档，保留现有工作区改动。
+
+> **治理和验证**　根据反复发生的错误，优化项目指令、测试与本地 Skill。可以改测试和检查脚本，跑受影响的检查。列出哪些结论只在本地成立，哪些还缺集成证据。
+
+## 示例项目中的诊断结果
+
+预约取消和超时都可能释放同一个名额。原来的开发指引只提到了超时任务，还给了一条能成功退出却匹配不到任何用例的测试命令。
+
+| 观察到的问题 | 可落地的改动 | 验收方式 |
+| --- | --- | --- |
+| 只看 `worker.py` 会漏掉用户取消 | 在现有入口把超时和取消都指向 `Store.release`，说明一个预约最多归还一个名额 | 从任一入口都能找到另一条路径和共享写入点 |
+| 测试筛选条件写成了 `spec_*.py` | 修正现有命令，检查实际运行的用例 | 原命令匹配 0 项，修正后运行 1 项 |
+| 现有测试只覆盖先取消再超时 | 测试在范围内时补相反顺序，检查最终可用名额 | 两种顺序都只归还一次。并发和真实数据库仍需单独验证 |
+
+[示例项目](evals/README.md)可以在本机生成。另一个例子只有一份脚本，改对 README 里的文件名就够了。
 
 ## 复用这套方法
 

@@ -26,6 +26,12 @@ skills-ref validate skills/ai-coding-governance
 python3 -I -B tests/check_install.py
 ```
 
+## Maintain the installer
+
+The [installer](install.py) uses the published ZIP. The skills CLI can use the development branch. Keep the pinned version and digest unchanged until the next release asset exists. For a new release, compare the downloaded ZIP with the tagged skill files, update `VERSION`, `SHA256` and any changed filenames, then run the online installer in a disposable directory. Check an identical second install and a modified copy. Never point the download at a moving archive with a fixed digest.
+
+Keep [agent installation instructions](INSTALL.md) aligned with the installer. When adding a client, verify its personal directory separately from the project-level CLI tests.
+
 ## Evaluate behavior
 
 Replay one relevant [case](evals/README.md) and an unrelated change. Separate installer results, client discovery, manual walkthroughs and actual model observations. For a model comparison, use matched starting files and settings with and without the skill. Report skipped checks and the observable difference. Opening a pull request does not require a paid model run.

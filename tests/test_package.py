@@ -39,7 +39,8 @@ class PackageTests(unittest.TestCase):
 
     def test_maintainer_links(self):
         self.check_links([ROOT / "AGENTS.md", ROOT / "README.md", ROOT / "README.zh-CN.md",
-                          ROOT / "CONTRIBUTING.md", ROOT / "evals" / "README.md"], ROOT)
+                          ROOT / "INSTALL.md", ROOT / "CONTRIBUTING.md",
+                          ROOT / "evals" / "README.md"], ROOT)
 
     def test_name_and_invocation_match_install_directory(self):
         entry = (SKILL / "SKILL.md").read_text(encoding="utf-8")
@@ -92,6 +93,20 @@ class PackageTests(unittest.TestCase):
             self.assertIn(command.split()[1], checker)
             self.assertEqual(command.split()[3], "yygqzzk/ai-coding-governance")
         self.assertIn("--skill " + SKILL.name, commands[1])
+
+    def test_public_installer_and_prompt_examples(self):
+        prefix = "https://raw.githubusercontent.com/yygqzzk/ai-coding-governance/main/"
+        release = "https://github.com/yygqzzk/ai-coding-governance/releases/latest/download/"
+        commands = []
+        for name in ("README.md", "README.zh-CN.md"):
+            text = (ROOT / name).read_text(encoding="utf-8")
+            prompts = re.findall(r"```text\n(.*?)\n```", text, re.S)
+            self.assertIn(prefix + "INSTALL.md", prompts[0])
+            self.assertIn(release + SKILL.name + ".md", prompts[2])
+            examples = re.findall(r"```(?:sh|powershell)\n(.*?)\n```", text, re.S)
+            commands.append([cmd for cmd in examples if prefix + "install.py" in cmd])
+        self.assertEqual(len(commands[0]), 2)
+        self.assertEqual(*commands)
 
     def test_readme_install_and_collision(self):
         commands = []
