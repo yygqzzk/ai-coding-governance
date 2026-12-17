@@ -26,40 +26,51 @@ Read https://github.com/yygqzzk/ai-coding-governance/releases/latest/download/ai
 
 If the agent cannot fetch the link, attach the [guide](https://github.com/yygqzzk/ai-coding-governance/releases/latest/download/ai-coding-governance.md) and provide the relevant project files.
 
-## Install with a script
+## Install for your user with one command
 
-The [installer](install.py) uses Python 3.9+ and the standard library. It checks the SHA-256 of the pinned release ZIP, keeps identical copies and refuses to replace local edits or links. The commands below install in `~/.agents/skills/`. For Claude Code, add `--agent claude-code` at the end of the Python command, before the closing `)` on macOS and Linux. See [all destinations](INSTALL.md) for other tools.
+Pick one method. Skip this step if your agent already installed the skill. Review the [installer](install.py) before running it. It needs Python 3.9+ and defaults to `~/.agents/skills/` for Codex, Pi, Antigravity and other compatible tools. It checks the release ZIP's SHA-256, keeps identical copies and stops on local edits or links.
 
-**macOS and Linux** — Review the installer before running the command.
+**macOS / Linux** (terminal)
 
 ```sh
-(f=$(mktemp) && trap 'rm -f "$f"' EXIT && curl -fsSL https://raw.githubusercontent.com/yygqzzk/ai-coding-governance/main/install.py -o "$f" && python3 -I -B "$f")
+(f=$(mktemp) && trap 'rm -f "$f"' EXIT && curl -fsSL https://raw.githubusercontent.com/yygqzzk/ai-coding-governance/main/install.py -o "$f" && python3 -I -B "$f" --lang en)
 ```
 
-**Windows PowerShell** — Use the Python launcher.
+**Windows** (PowerShell 5.1 or 7 with the `py` launcher)
 
 ```powershell
-$file = New-TemporaryFile -ErrorAction Stop
-try {
-    Invoke-WebRequest -UseBasicParsing -Uri 'https://raw.githubusercontent.com/yygqzzk/ai-coding-governance/main/install.py' -OutFile $file.FullName -ErrorAction Stop
-    py -3 -I -B $file.FullName
-} finally {
-    Remove-Item -LiteralPath $file.FullName
-}
+& { $ErrorActionPreference = 'Stop'; $f = New-TemporaryFile; try { Invoke-WebRequest -UseBasicParsing 'https://raw.githubusercontent.com/yygqzzk/ai-coding-governance/main/install.py' -OutFile $f.FullName; py -3 -I -B -X utf8 $f.FullName --lang en; if ($LASTEXITCODE) { throw $LASTEXITCODE } } finally { Remove-Item -LiteralPath $f.FullName } }
 ```
 
-To preview a location after downloading the script, run `python3 -I -B install.py --dry-run`. Open a fresh session and check for `ai-coding-governance` in your tool's skill list.
+If Windows only has `python`, replace `py -3` with `python`. To customize either command, replace `--lang en` with the options below.
+
+| Goal | Options |
+| --- | --- |
+| Preview the destination | `--lang en --dry-run` |
+| Install for Claude Code | `--lang en --agent claude-code` |
+| Show results in Simplified Chinese | `--lang zh` |
+
+See the [directory table](INSTALL.md) for other tools. Open a fresh session and check for `ai-coding-governance` in the skill list. The installer leaves updates and replacement of earlier versions to you.
 
 ## Other installation methods
 
-### Install with the skills CLI
+### Install an editable project copy with the skills CLI
 
-This option installs from the repository's default branch. With Node.js 22.20+, run these commands **from the target project**. The first lists the available skills. The second installs for Claude Code. Replace `claude-code` with your [agent identifier](https://github.com/vercel-labs/skills/blob/main/docs/agents.md).
+With Node.js 22.20+ and Git, run one command **from the target project root**. Choose your tool when prompted or append an [agent identifier](https://github.com/vercel-labs/skills/blob/main/docs/agents.md) such as `--agent claude-code`. Check for existing personal and project copies first to avoid duplicates.
+
+**macOS / Linux**
 
 ```sh
-npx skills@1.11.0 add yygqzzk/ai-coding-governance --list
-npx skills@1.11.0 add yygqzzk/ai-coding-governance --skill ai-coding-governance --agent claude-code --copy
+npx skills@1.11.0 add https://github.com/yygqzzk/ai-coding-governance/tree/2e97a2cee13bec65e1eaf37002f4acbc324af96f/skills/ai-coding-governance --copy
 ```
+
+**Windows PowerShell / CMD**
+
+```powershell
+npx.cmd skills@1.11.0 add https://github.com/yygqzzk/ai-coding-governance/tree/2e97a2cee13bec65e1eaf37002f4acbc324af96f/skills/ai-coding-governance --copy
+```
+
+The command pins both the installer and the released source commit. Check the commit in `skills-lock.json` before deciding whether to track the installed files and lockfile. Updates are manual.
 
 ### Copy the folder without a CLI
 

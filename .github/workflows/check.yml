@@ -14,19 +14,15 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Install the published ZIP twice in an isolated directory
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Run the English and Chinese README installers
         shell: pwsh
         run: |
-          $target = Join-Path $env:RUNNER_TEMP "test skills"
-          $python = if ($IsWindows) { "py" } else { "python3" }
-          $options = if ($IsWindows) { @("-3", "-I", "-B") } else { @("-I", "-B") }
-          foreach ($attempt in 1..2) {
-            & $python @options install.py --skills-dir $target
-            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          }
-          if (!(Test-Path (Join-Path $target "ai-coding-governance/SKILL.md"))) {
-            throw "Missing installed skill"
-          }
+          if ($IsWindows) { py -3 -I -B -X utf8 tests/check_readme.py }
+          else { python3 -I -B tests/check_readme.py }
 
   test:
     runs-on: ubuntu-latest

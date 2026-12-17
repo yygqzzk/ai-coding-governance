@@ -11,7 +11,7 @@
 把下面这句话发给能联网并操作本机文件的编程助手。
 
 ```text
-请为当前编程工具安装 ai-coding-governance 并验证能否识别。按这份指南操作 https://raw.githubusercontent.com/yygqzzk/ai-coding-governance/main/INSTALL.md
+请为当前编程工具安装 ai-coding-governance 并验证能否识别。按这份指南操作 https://raw.githubusercontent.com/yygqzzk/ai-coding-governance/main/INSTALL.zh-CN.md
 ```
 
 装好后，在目标项目打开新会话，试试这句话。
@@ -28,40 +28,51 @@
 
 如果助手无法访问链接，可以上传[单文件指南](https://github.com/yygqzzk/ai-coding-governance/releases/latest/download/ai-coding-governance.md)和相关项目文件。
 
-## 用脚本安装
+## 一条命令安装到个人目录
 
-[安装脚本](install.py)只依赖 Python 3.9+ 标准库。它会校验指定发布包的 SHA-256，保留相同版本，遇到本地改动或软链接时停止。以下命令默认装到 `~/.agents/skills/`。Claude Code 用户可在 Python 命令末尾加 `--agent claude-code`，macOS 和 Linux 上要写在右括号前。其他工具可查[安装目录表](INSTALL.md)。
+选一种方式安装即可。已通过 AI 安装的用户可以跳过本节。运行前请先查看[安装脚本](install.py)。它需要 Python 3.9+，默认安装到 `~/.agents/skills/`，适用于 Codex、Pi、Antigravity 等工具。它会校验发布包的 SHA-256，保留相同副本，遇到本地改动或软链接时停止。
 
-**macOS 和 Linux** 用户可先查看脚本，再运行以下命令。
+**macOS / Linux**（终端）
 
 ```sh
-(f=$(mktemp) && trap 'rm -f "$f"' EXIT && curl -fsSL https://raw.githubusercontent.com/yygqzzk/ai-coding-governance/main/install.py -o "$f" && python3 -I -B "$f")
+(f=$(mktemp) && trap 'rm -f "$f"' EXIT && curl -fsSL https://raw.githubusercontent.com/yygqzzk/ai-coding-governance/main/install.py -o "$f" && python3 -I -B "$f" --lang zh)
 ```
 
-**Windows PowerShell** 用户可通过 Python 启动器安装。
+**Windows**（PowerShell 5.1 或 7，需有 `py` 启动器）
 
 ```powershell
-$file = New-TemporaryFile -ErrorAction Stop
-try {
-    Invoke-WebRequest -UseBasicParsing -Uri 'https://raw.githubusercontent.com/yygqzzk/ai-coding-governance/main/install.py' -OutFile $file.FullName -ErrorAction Stop
-    py -3 -I -B $file.FullName
-} finally {
-    Remove-Item -LiteralPath $file.FullName
-}
+& { $ErrorActionPreference = 'Stop'; $f = New-TemporaryFile; try { Invoke-WebRequest -UseBasicParsing 'https://raw.githubusercontent.com/yygqzzk/ai-coding-governance/main/install.py' -OutFile $f.FullName; py -3 -I -B -X utf8 $f.FullName --lang zh; if ($LASTEXITCODE) { throw $LASTEXITCODE } } finally { Remove-Item -LiteralPath $f.FullName } }
 ```
 
-单独下载脚本后，可先用 `python3 -I -B install.py --dry-run` 预览位置。安装后打开新会话，在技能列表中查找 `ai-coding-governance`。
+如果 Windows 上只有 `python`，把命令里的 `py -3` 换成 `python`。在命令中将 `--lang zh` 换成以下参数即可调整安装方式。
+
+| 需求 | 参数 |
+| --- | --- |
+| 先预览安装位置 | `--lang zh --dry-run` |
+| 安装到 Claude Code 个人目录 | `--lang zh --agent claude-code` |
+| 用英文显示安装结果 | `--lang en` |
+
+其他工具见[安装目录表](INSTALL.zh-CN.md)。安装后打开新会话，在技能列表中确认 `ai-coding-governance`。脚本不会自动更新或覆盖旧版本。
 
 ## 其他安装方式
 
-### 用 skills CLI 安装
+### 用 skills CLI 安装到项目
 
-这种方式从仓库默认分支安装。准备 Node.js 22.20+，在**目标项目**里运行以下命令。第一条列出可用的 Skill，第二条以 Claude Code 为例安装。将 `claude-code` 换成[对应工具的标识](https://github.com/vercel-labs/skills/blob/main/docs/agents.md)即可。
+如果要把可编辑的副本随项目一起维护，准备 Node.js 22.20+ 和 Git，在**目标项目根目录**运行下面一条命令。按提示选择工具，也可在末尾加 `--agent claude-code` 等[工具标识](https://github.com/vercel-labs/skills/blob/main/docs/agents.md)。先确认项目和个人目录中没有重复副本。
+
+**macOS / Linux**
 
 ```sh
-npx skills@1.11.0 add yygqzzk/ai-coding-governance --list
-npx skills@1.11.0 add yygqzzk/ai-coding-governance --skill ai-coding-governance --agent claude-code --copy
+npx skills@1.11.0 add https://github.com/yygqzzk/ai-coding-governance/tree/2e97a2cee13bec65e1eaf37002f4acbc324af96f/skills/ai-coding-governance --copy
 ```
+
+**Windows PowerShell / CMD**
+
+```powershell
+npx.cmd skills@1.11.0 add https://github.com/yygqzzk/ai-coding-governance/tree/2e97a2cee13bec65e1eaf37002f4acbc324af96f/skills/ai-coding-governance --copy
+```
+
+命令固定了安装器版本和发布时的源码提交。核对 `skills-lock.json` 中的提交，再决定是否把副本和锁文件加入版本控制。后续更新需手动操作。
 
 ### 手动复制
 

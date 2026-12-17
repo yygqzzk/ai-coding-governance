@@ -24,13 +24,16 @@ The [CI workflow](.github/workflows/check.yml) also installs the [reference vali
 python3 -m pip install 'https://codeload.github.com/agentskills/agentskills/tar.gz/83021e2be457a9b6679148719c1f6074f0ad975e#subdirectory=skills-ref'
 skills-ref validate skills/ai-coding-governance
 python3 -I -B tests/check_install.py
+python3 -I -B tests/check_readme.py
 ```
 
 ## Maintain the installer
 
-The [installer](install.py) uses the published ZIP. The skills CLI can use the development branch. Keep the pinned version and digest unchanged until the next release asset exists. For a new release, compare the downloaded ZIP with the tagged skill files, update `VERSION`, `SHA256` and any changed filenames, then run the online installer in a disposable directory. Check an identical second install and a modified copy. Never point the download at a moving archive with a fixed digest.
+The [installer](install.py) uses the published ZIP. The README commands for the skills CLI pin the corresponding commit. Keep the pinned version and digest unchanged until the next release asset exists. For a new release, compare the downloaded ZIP with the tagged skill files, update `VERSION`, `SHA256` and any changed filenames, then run the online installer in a disposable directory. Check an identical second install and a modified copy. Never point the download at a moving archive with a fixed digest.
 
-Keep [agent installation instructions](INSTALL.md) aligned with the installer. When adding a client, verify its personal directory separately from the project-level CLI tests.
+Keep both agent guides ([English](INSTALL.md) and [简体中文](INSTALL.zh-CN.md)) aligned with the installer. Update the full source commit in both READMEs when advancing the release pin. Verify each new client's personal directory separately from the project-level CLI tests.
+
+The [README check](tests/check_readme.py) serves the checked-out installer on loopback and runs both languages' commands with disposable home directories. It checks failed downloads, repeat installs and the project lockfile against the pinned commit. CI uses Bash on Linux and both Windows PowerShell and PowerShell 7 on Windows.
 
 ## Evaluate behavior
 
@@ -43,6 +46,7 @@ These projects informed specific decisions in this repository. Links are pinned 
 | Project | Practice adapted here |
 | --- | --- |
 | [mattpocock/skills](https://github.com/mattpocock/skills/blob/0cf239c83ccd814b53e8d526dd7bef0e9a49aca3/scripts/check-frontmatter.mjs) | Catch metadata parsing failures before distribution |
+| [mattpocock/skills installation](https://github.com/mattpocock/skills/blob/0cf239c83ccd814b53e8d526dd7bef0e9a49aca3/README.md#installation-30-second-setup) | Pick a single installation method and pin both the CLI and the skill commit for project copies |
 | [obra/superpowers](https://github.com/obra/superpowers/tree/522986dabe61efd8bee711a6ffe30df679cf6195/tests) | Test client compatibility independently of the core workflow |
 | [anthropics/skills](https://github.com/anthropics/skills/blob/c82f95bc9d46711013adb11f692bcd915f559ce0/skills/skill-creator/references/schemas.md) | Pair realistic prompts with observable expectations |
 | [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills/blob/57d90c8b288b6d87787e6451f24af6e095ef4488/evals/README.md) | Include near-misses that should bypass the skill |

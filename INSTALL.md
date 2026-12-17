@@ -1,5 +1,9 @@
 # Install AI Coding Governance
 
+[简体中文](INSTALL.zh-CN.md)
+
+Respond in the user's language. Use `--lang en` for English or `--lang zh` for Simplified Chinese.
+
 For a user who asked to install this skill, install one copy for the current coding tool. Keep the project untouched unless the user requested a project install. For a one-time trial, read the [standalone guide](https://github.com/yygqzzk/ai-coding-governance/releases/latest/download/ai-coding-governance.md) and skip installation.
 
 ## 1. Identify the destination
@@ -22,14 +26,14 @@ For a different location, pass `--skills-dir "<parent-directory>"` in place of `
 
 ## 2. Install the release
 
-Fetch [install.py](https://raw.githubusercontent.com/yygqzzk/ai-coding-governance/main/install.py) into a new temporary directory outside the target project. Inspect the script, its source URL and target first. Use Python 3.9+ with the chosen argument. For example, from that temporary directory on macOS or Linux, run the following for Claude Code.
+Fetch [install.py](https://raw.githubusercontent.com/yygqzzk/ai-coding-governance/main/install.py) into a new temporary directory outside the target project. Inspect the script, its source URL and target first. Use Python 3.9+ with the chosen argument. For example, run these commands one at a time from that temporary directory for Claude Code on macOS or Linux.
 
 ```sh
-python3 -I -B install.py --agent claude-code --dry-run
-python3 -I -B install.py --agent claude-code
+python3 -I -B install.py --lang en --agent claude-code --dry-run
+python3 -I -B install.py --lang en --agent claude-code
 ```
 
-On Windows, use `py -3` in place of `python3`. The preview performs no downloads or writes. The installer verifies the pinned release ZIP against its embedded SHA-256 digest before creating the skill folder. An identical copy is left in place. A differing directory, file or symlink stops installation. Preserve it and report the conflict. Do not elevate privileges, change client settings or use another installer to overwrite a conflict.
+On Windows, use `py -3` or a verified Python 3.9+ `python` in place of `python3`. The preview performs no downloads or writes. Check that its destination matches the requested client before installing. The installer verifies the pinned release ZIP against its embedded SHA-256 digest before creating the skill folder. An identical copy is left in place. A differing directory, file or symlink stops installation. Preserve it and report the conflict. Do not elevate privileges, change client settings or use another installer to overwrite a conflict.
 
 If Python is unavailable, inspect the [release](https://github.com/yygqzzk/ai-coding-governance/releases/latest), verify its ZIP against the published digest and copy the complete `ai-coding-governance/` folder into a new destination. For offline use with Python, pass `--archive "<path-to-the-matching-release.zip>"`. Stop on a digest mismatch.
 

@@ -39,7 +39,7 @@ class PackageTests(unittest.TestCase):
 
     def test_maintainer_links(self):
         self.check_links([ROOT / "AGENTS.md", ROOT / "README.md", ROOT / "README.zh-CN.md",
-                          ROOT / "INSTALL.md", ROOT / "CONTRIBUTING.md",
+                          ROOT / "INSTALL.md", ROOT / "INSTALL.zh-CN.md", ROOT / "CONTRIBUTING.md",
                           ROOT / "evals" / "README.md"], ROOT)
 
     def test_name_and_invocation_match_install_directory(self):
@@ -81,32 +81,46 @@ class PackageTests(unittest.TestCase):
             self.assertIn("AI coding governance", guide)
 
     def test_install_examples_follow_the_checked_cli(self):
-        def examples(name):
-            text = (ROOT / name).read_text(encoding="utf-8")
-            return [line for line in text.splitlines() if line.startswith("npx skills@")]
-
-        commands = examples("README.md")
-        self.assertEqual(commands, examples("README.zh-CN.md"))
-        self.assertEqual(len(commands), 2)
         checker = (ROOT / "tests" / "check_install.py").read_text(encoding="utf-8")
-        for command in commands:
-            self.assertIn(command.split()[1], checker)
-            self.assertEqual(command.split()[3], "yygqzzk/ai-coding-governance")
-        self.assertIn("--skill " + SKILL.name, commands[1])
+        examples = []
+        for name in ("README.md", "README.zh-CN.md"):
+            doc = (ROOT / name).read_text(encoding="utf-8")
+            lines = [line for line in doc.splitlines() if line.startswith(("npx ", "npx.cmd "))]
+            self.assertEqual(len(lines), 2)
+            self.assertEqual(lines[1], lines[0].replace("npx ", "npx.cmd ", 1))
+            self.assertIn(lines[0].split()[1], checker)
+            self.assertRegex(lines[0], r"^npx skills@[0-9.]+ add https://github\.com/yygqzzk/"
+                                       r"ai-coding-governance/tree/[0-9a-f]{40}/skills/"
+                                       r"ai-coding-governance --copy$")
+            examples.append(lines)
+        self.assertEqual(*examples)
 
     def test_public_installer_and_prompt_examples(self):
         prefix = "https://raw.githubusercontent.com/yygqzzk/ai-coding-governance/main/"
         release = "https://github.com/yygqzzk/ai-coding-governance/releases/latest/download/"
         commands = []
-        for name in ("README.md", "README.zh-CN.md"):
-            text = (ROOT / name).read_text(encoding="utf-8")
-            prompts = re.findall(r"```text\n(.*?)\n```", text, re.S)
-            self.assertIn(prefix + "INSTALL.md", prompts[0])
+        directories = []
+        for suffix, lang in (("", "en"), (".zh-CN", "zh")):
+            doc = (ROOT / f"README{suffix}.md").read_text(encoding="utf-8")
+            prompts = re.findall(r"```text\n(.*?)\n```", doc, re.S)
+            guide = f"INSTALL{suffix}.md"
+            self.assertIn(prefix + guide, prompts[0])
             self.assertIn(release + SKILL.name + ".md", prompts[2])
-            examples = re.findall(r"```(?:sh|powershell)\n(.*?)\n```", text, re.S)
-            commands.append([cmd for cmd in examples if prefix + "install.py" in cmd])
-        self.assertEqual(len(commands[0]), 2)
-        self.assertEqual(*commands)
+            examples = re.findall(r"```(sh|powershell)\n(.*?)\n```", doc, re.S)
+            scripts = {shell: cmd for shell, cmd in examples if prefix + "install.py" in cmd}
+            self.assertEqual(set(scripts), {"sh", "powershell"})
+            for cmd in scripts.values():
+                self.assertEqual(len(cmd.splitlines()), 1)
+                self.assertIn(f"--lang {lang}", cmd)
+                commands.append(cmd.replace(f"--lang {lang}", "--lang LANG"))
+            instructions = (ROOT / guide).read_text(encoding="utf-8")
+            self.assertIn(prefix + "install.py", instructions)
+            self.assertIn(f"--lang {lang} --agent claude-code --dry-run", instructions)
+            directories.append([re.findall(r"`([^`]+)`", row) for row in instructions.splitlines()
+                                if row.startswith("|") and "--agent" in row])
+        self.assertEqual(commands[:2], commands[2:])
+        self.assertEqual(len(directories[0]), 7)
+        self.assertEqual(*directories)
 
     def test_readme_install_and_collision(self):
         commands = []

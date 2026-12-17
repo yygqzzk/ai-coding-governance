@@ -1,6 +1,8 @@
 """Exercise the stand-alone installer without network access or real user files."""
 
+from contextlib import redirect_stdout
 import hashlib
+from io import StringIO
 import importlib.util
 from pathlib import Path
 import os
@@ -69,6 +71,31 @@ class InstallerTests(unittest.TestCase):
         self.assertIn(str(self.dest), shared.stdout)
         self.assertFalse(config.exists())
         self.assertFalse(self.home.exists())
+
+    def test_chinese_output_uses_the_same_paths_and_checks(self):
+        help_text = self.cli("--lang", "zh", "--help")
+        self.assertIn("预览安装位置", help_text.stdout)
+        preview = self.cli("--dry-run", "--lang", "zh")
+        self.assertEqual(preview.returncode, 0, preview.stderr)
+        self.assertIn("安装到 " + str(self.dest), preview.stdout)
+        self.assertFalse(self.home.exists())
+        bad_zip = self.cli("--lang", "zh", "--archive", self.archive)
+        self.assertNotEqual(bad_zip.returncode, 0)
+        self.assertIn("SHA-256 校验失败", bad_zip.stderr)
+        self.assertNotEqual(self.cli("--lang", "unknown", "--dry-run").returncode, 0)
+        self.assertFalse(self.home.exists())
+        with redirect_stdout(StringIO()) as messages:
+            installer.install(self.dest, self.archive, False, installer.chinese)
+            self.install()
+            installer.install(self.dest, self.archive, False, installer.chinese)
+        self.assertIn("安装到 " + str(self.dest), messages.getvalue())
+        self.assertIn("Already installed", messages.getvalue())
+        self.assertIn("无需更改", messages.getvalue())
+        entry = self.dest / "SKILL.md"
+        entry.write_text("edited", encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "目录内容不同"):
+            installer.install(self.dest, self.archive, False, installer.chinese)
+        self.assertEqual(entry.read_bytes(), b"edited")
 
     def test_invalid_checksum_and_target_leave_no_files(self):
         result = self.cli("--archive", self.archive)

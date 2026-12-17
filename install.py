@@ -37,7 +37,15 @@ DIRECTORIES = {
 }
 
 
-def release_files(archive):
+def english(en, zh):
+    return en
+
+
+def chinese(en, zh):
+    return zh
+
+
+def release_files(archive, tr):
     if archive:
         source = archive.open("rb")
     else:
@@ -45,7 +53,8 @@ def release_files(archive):
     with source:
         data = source.read(1024 * 1024)
     if hashlib.sha256(data).hexdigest() != SHA256:
-        raise ValueError(f"SHA-256 mismatch. Use the original {VERSION} ZIP.")
+        raise ValueError(tr(f"SHA-256 mismatch. Use the original {VERSION} ZIP.",
+                            f"SHA-256 校验失败，请使用 {VERSION} 的原始 ZIP 包。"))
     with zipfile.ZipFile(io.BytesIO(data)) as bundle:
         # Read only known members. Archive paths never become output paths.
         return {name: bundle.read(f"{NAME}/{name}") for name in FILES}
@@ -77,21 +86,27 @@ def matches(folder, files):
     return actual == files.keys()
 
 
-def install(folder, archive, dry_run):
+def install(folder, archive, dry_run, tr=english):
     if linked(folder):
-        raise ValueError(f"Existing link preserved at {folder}. Check its source checkout.")
+        raise ValueError(tr(f"Existing link preserved at {folder}. Check its source checkout.",
+                            f"已保留现有链接 {folder}，请检查它指向的源码目录。"))
     if folder.exists() and not folder.is_dir():
-        raise ValueError(f"Existing file preserved at {folder}.")
+        raise ValueError(tr(f"Existing file preserved at {folder}.", f"已保留同名文件 {folder}。"))
     if dry_run:
-        action = "Would compare existing files" if folder.exists() else "Would install"
-        print(f"{action} at {folder} using {archive or URL}")
+        source = archive or URL
+        if folder.exists():
+            print(tr(f"Would compare existing files at {folder} with {source}",
+                     f"将对比 {folder} 中的文件与 {source}。"))
+        else:
+            print(tr(f"Would install at {folder} using {source}", f"将从 {source} 安装到 {folder}。"))
         return
 
-    files = release_files(archive)
+    files = release_files(archive, tr)
     if folder.exists():
         if not matches(folder, files):
-            raise ValueError(f"Existing folder differs. Kept all files at {folder}.")
-        print(f"Already installed {VERSION} at {folder}")
+            raise ValueError(tr(f"Existing folder differs. Kept all files at {folder}.",
+                                f"目录内容不同，已保留 {folder} 中的所有文件。"))
+        print(tr(f"Already installed {VERSION} at {folder}", f"{folder} 已安装 {VERSION}，无需更改。"))
     else:
         folder.parent.mkdir(parents=True, exist_ok=True)
         with tempfile.TemporaryDirectory(prefix=".install-", dir=folder.parent) as temp:
@@ -101,25 +116,37 @@ def install(folder, archive, dry_run):
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_bytes(content)
             if not matches(stage, files):
-                raise ValueError("Failed to verify staged files.")
+                raise ValueError(tr("Failed to verify staged files.", "临时目录中的文件校验失败。"))
             if linked(folder) or folder.exists():
-                raise ValueError(f"Destination appeared during installation. Check {folder}.")
+                raise ValueError(tr(f"Destination appeared during installation. Check {folder}.",
+                                    f"安装过程中目标目录已被占用，请检查 {folder}。"))
             stage.rename(folder)
-        print(f"Installed {VERSION} at {folder}")
-    print(f"Open a new session and look for {NAME} in the skill list.")
+        print(tr(f"Installed {VERSION} at {folder}", f"已将 {VERSION} 安装到 {folder}。"))
+    print(tr(f"Open a new session and look for {NAME} in the skill list.",
+             f"请打开新会话，在技能列表中查找 {NAME}。"))
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    # Pick the language before argparse renders --help.
+    language = argparse.ArgumentParser(add_help=False, allow_abbrev=False)
+    language.add_argument("--lang", choices=("en", "zh"), default="en", help="English / 简体中文")
+    options, _ = language.parse_known_args()
+    tr = chinese if options.lang == "zh" else english
+    parser = argparse.ArgumentParser(parents=[language], allow_abbrev=False,
+                                     description=tr(__doc__, "校验并安装 AI Coding Governance 到一个技能目录。"))
     if sys.version_info < (3, 9):
-        parser.error("Python 3.9 or newer is required.")
+        parser.error(tr("Python 3.9 or newer is required.", "需要 Python 3.9 或更高版本。"))
     target = parser.add_mutually_exclusive_group()
     target.add_argument("--agent", choices=sorted(DIRECTORIES), default="shared",
-                        help="personal install location (default: ~/.agents/skills)")
+                        help=tr("personal install location (default: ~/.agents/skills)",
+                                "选择工具的个人安装目录，默认为 ~/.agents/skills"))
     target.add_argument("--skills-dir", type=Path,
-                        help="explicit parent skills directory, without the skill name")
-    parser.add_argument("--archive", type=Path, help=f"offline copy of the {VERSION} release ZIP")
-    parser.add_argument("--dry-run", action="store_true", help="show location without downloads or writes")
+                        help=tr("explicit parent skills directory, without the skill name",
+                                "指定技能父目录，路径末尾不含技能名"))
+    parser.add_argument("--archive", type=Path,
+                        help=tr(f"offline copy of the {VERSION} release ZIP", f"离线安装用的 {VERSION} ZIP 包"))
+    parser.add_argument("--dry-run", action="store_true",
+                        help=tr("show location without downloads or writes", "预览安装位置，不下载或写入文件"))
     args = parser.parse_args()
     if args.skills_dir:
         parent = args.skills_dir.expanduser().absolute()
@@ -128,11 +155,12 @@ def main():
     else:
         parent = Path.home() / DIRECTORIES[args.agent]
     if parent.name == NAME:
-        parser.error("--skills-dir must name the parent of the skill folder")
+        parser.error(tr("--skills-dir must name the parent of the skill folder",
+                        "--skills-dir 请指定技能父目录，路径末尾不含技能名。"))
     try:
-        install(parent / NAME, args.archive, args.dry_run)
+        install(parent / NAME, args.archive, args.dry_run, tr)
     except (OSError, ValueError, KeyError, zipfile.BadZipFile) as error:
-        parser.exit(1, f"Install stopped. {error}\n")
+        parser.exit(1, tr(f"Install stopped. {error}\n", f"安装已停止。{error}\n"))
 
 
 if __name__ == "__main__":
