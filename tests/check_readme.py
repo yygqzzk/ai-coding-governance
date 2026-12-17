@@ -24,7 +24,14 @@ def check_personal(shell, url, base, env):
     env = dict(env, HOME=str(home), USERPROFILE=str(home))
     entry = home / ".agents" / "skills" / NAME / "SKILL.md"
     kind = "sh" if shell == "bash" else "powershell"
-    args = [shell, "-c"] if kind == "sh" else [shell, "-NoProfile", "-NonInteractive", "-Command"]
+
+    def invoke(command):
+        if shell == "cmd":
+            return f'cmd.exe /d /s /c "{command}"'
+        if shell == "bash":
+            return [shell, "-c", command]
+        return [shell, "-NoProfile", "-NonInteractive", "-Command", command]
+
     previous = None
     for doc in DOCS:
         command = next(cmd for cmd in re.findall(r"```" + kind + r"\n([^\n]+)\n```", doc)
@@ -33,10 +40,10 @@ def check_personal(shell, url, base, env):
         command = command.replace(SCRIPT, url)
         if previous is None:
             missing = command.replace(url, url + ".missing")
-            failed = subprocess.run([*args, missing], cwd=base, env=env, capture_output=True, timeout=30)
+            failed = subprocess.run(invoke(missing), cwd=base, env=env, capture_output=True, timeout=30)
             if failed.returncode == 0 or entry.exists():
                 raise SystemExit(f"{shell} did not propagate the download failure")
-        subprocess.run([*args, command], cwd=base, env=env, check=True, timeout=90)
+        subprocess.run(invoke(command), cwd=base, env=env, check=True, timeout=90)
         content = entry.read_bytes()
         if not content.startswith(b"---\nname: ai-coding-governance\n"):
             raise SystemExit(f"{shell} installed an unexpected skill")
@@ -81,7 +88,7 @@ def main():
             thread.start()
             try:
                 url = f"http://127.0.0.1:{server.server_port}/install.py"
-                for shell in (["powershell", "pwsh"] if os.name == "nt" else ["bash"]):
+                for shell in (["powershell", "pwsh", "cmd"] if os.name == "nt" else ["bash"]):
                     check_personal(shell, url, base, env)
             finally:
                 server.shutdown()

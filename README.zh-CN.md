@@ -38,10 +38,10 @@
 (f=$(mktemp) && trap 'rm -f "$f"' EXIT && curl -fsSL https://raw.githubusercontent.com/yygqzzk/ai-coding-governance/main/install.py -o "$f" && python3 -I -B "$f" --lang zh)
 ```
 
-**Windows**（PowerShell 5.1 或 7，需有 `py` 启动器）
+**Windows PowerShell 5.1 / PowerShell 7 / CMD**（需有 `py` 启动器）
 
 ```powershell
-& { $ErrorActionPreference = 'Stop'; $f = New-TemporaryFile; try { Invoke-WebRequest -UseBasicParsing 'https://raw.githubusercontent.com/yygqzzk/ai-coding-governance/main/install.py' -OutFile $f.FullName; py -3 -I -B -X utf8 $f.FullName --lang zh; if ($LASTEXITCODE) { throw $LASTEXITCODE } } finally { Remove-Item -LiteralPath $f.FullName } }
+py -3 -I -B -X utf8 -c "import atexit,runpy,urllib.request as u; atexit.register(u.urlcleanup); runpy.run_path(u.urlretrieve('https://raw.githubusercontent.com/yygqzzk/ai-coding-governance/main/install.py')[0], run_name='__main__')" --lang zh
 ```
 
 如果 Windows 上只有 `python`，把命令里的 `py -3` 换成 `python`。在命令中将 `--lang zh` 换成以下参数即可调整安装方式。

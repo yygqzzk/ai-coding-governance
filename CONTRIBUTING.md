@@ -33,7 +33,7 @@ The [installer](install.py) uses the published ZIP. The README commands for the 
 
 Keep both agent guides ([English](INSTALL.md) and [简体中文](INSTALL.zh-CN.md)) aligned with the installer. Update the full source commit in both READMEs when advancing the release pin. Verify each new client's personal directory separately from the project-level CLI tests.
 
-The [README check](tests/check_readme.py) serves the checked-out installer on loopback and runs both languages' commands with disposable home directories. It checks failed downloads, repeat installs and the project lockfile against the pinned commit. CI uses Bash on Linux and both Windows PowerShell and PowerShell 7 on Windows.
+The [README check](tests/check_readme.py) serves the checked-out installer on loopback and runs both languages' commands with disposable home directories. It checks failed downloads, repeat installs and the project lockfile against the pinned commit. CI uses Bash on Linux and Windows PowerShell 5.1, PowerShell 7 and CMD on Windows.
 
 ## Evaluate behavior
 

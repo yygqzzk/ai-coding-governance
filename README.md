@@ -36,10 +36,10 @@ Pick one method. Skip this step if your agent already installed the skill. Revie
 (f=$(mktemp) && trap 'rm -f "$f"' EXIT && curl -fsSL https://raw.githubusercontent.com/yygqzzk/ai-coding-governance/main/install.py -o "$f" && python3 -I -B "$f" --lang en)
 ```
 
-**Windows** (PowerShell 5.1 or 7 with the `py` launcher)
+**Windows PowerShell 5.1 / PowerShell 7 / CMD** (with the `py` launcher)
 
 ```powershell
-& { $ErrorActionPreference = 'Stop'; $f = New-TemporaryFile; try { Invoke-WebRequest -UseBasicParsing 'https://raw.githubusercontent.com/yygqzzk/ai-coding-governance/main/install.py' -OutFile $f.FullName; py -3 -I -B -X utf8 $f.FullName --lang en; if ($LASTEXITCODE) { throw $LASTEXITCODE } } finally { Remove-Item -LiteralPath $f.FullName } }
+py -3 -I -B -X utf8 -c "import atexit,runpy,urllib.request as u; atexit.register(u.urlcleanup); runpy.run_path(u.urlretrieve('https://raw.githubusercontent.com/yygqzzk/ai-coding-governance/main/install.py')[0], run_name='__main__')" --lang en
 ```
 
 If Windows only has `python`, replace `py -3` with `python`. To customize either command, replace `--lang en` with the options below.
