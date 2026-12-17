@@ -61,13 +61,13 @@ With Node.js 22.20+ and Git, run one command **from the target project root**. C
 **macOS / Linux**
 
 ```sh
-npx skills@1.11.0 add https://github.com/yygqzzk/ai-coding-governance/tree/2e97a2cee13bec65e1eaf37002f4acbc324af96f/skills/ai-coding-governance --copy
+npx skills@1.11.0 add https://github.com/yygqzzk/ai-coding-governance/tree/f5f3b263d59a458147a112c3e4cb73c58fd1dc3e/skills/ai-coding-governance --copy
 ```
 
 **Windows PowerShell / CMD**
 
 ```powershell
-npx.cmd skills@1.11.0 add https://github.com/yygqzzk/ai-coding-governance/tree/2e97a2cee13bec65e1eaf37002f4acbc324af96f/skills/ai-coding-governance --copy
+npx.cmd skills@1.11.0 add https://github.com/yygqzzk/ai-coding-governance/tree/f5f3b263d59a458147a112c3e4cb73c58fd1dc3e/skills/ai-coding-governance --copy
 ```
 
 The command pins both the installer and the released source commit. Check the commit in `skills-lock.json` before deciding whether to track the installed files and lockfile. Updates are manual.

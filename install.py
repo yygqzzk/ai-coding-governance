@@ -13,7 +13,7 @@ import urllib.request
 import zipfile
 
 NAME = "ai-coding-governance"
-VERSION = "v0.1.0"
+VERSION = "v0.2.0"
 URL = f"https://github.com/yygqzzk/{NAME}/releases/download/{VERSION}/{NAME}.zip"
 SHA256 = "3e1dd38cfa11a5d586abe6051a2a4a85534f0371ee9c89e092f194ea4fd49731"
 FILES = ("SKILL.md", "LICENSE", "agents/openai.yaml", "references/placement.md",

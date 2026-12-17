@@ -63,13 +63,13 @@ py -3 -I -B -X utf8 -c "import atexit,runpy,urllib.request as u; atexit.register
 **macOS / Linux**
 
 ```sh
-npx skills@1.11.0 add https://github.com/yygqzzk/ai-coding-governance/tree/2e97a2cee13bec65e1eaf37002f4acbc324af96f/skills/ai-coding-governance --copy
+npx skills@1.11.0 add https://github.com/yygqzzk/ai-coding-governance/tree/f5f3b263d59a458147a112c3e4cb73c58fd1dc3e/skills/ai-coding-governance --copy
 ```
 
 **Windows PowerShell / CMD**
 
 ```powershell
-npx.cmd skills@1.11.0 add https://github.com/yygqzzk/ai-coding-governance/tree/2e97a2cee13bec65e1eaf37002f4acbc324af96f/skills/ai-coding-governance --copy
+npx.cmd skills@1.11.0 add https://github.com/yygqzzk/ai-coding-governance/tree/f5f3b263d59a458147a112c3e4cb73c58fd1dc3e/skills/ai-coding-governance --copy
 ```
 
 命令固定了安装器版本和发布时的源码提交。核对 `skills-lock.json` 中的提交，再决定是否把副本和锁文件加入版本控制。后续更新需手动操作。
