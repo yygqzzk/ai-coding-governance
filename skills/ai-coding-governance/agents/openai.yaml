@@ -1,4 +1,4 @@
 interface:
   display_name: "AI Coding Governance"
-  short_description: "Adapt agent guidance and checks to a real codebase"
-  default_prompt: "Use $ai-coding-governance to audit this repository and propose evidence-backed improvements without editing files."
+  short_description: "Audit, improve, and prune agent guidance, skills, and checks"
+  default_prompt: "Use $ai-coding-governance to trace a real task, audit this repository's agent guidance and checks, and propose evidence-backed fixes while keeping files read-only."

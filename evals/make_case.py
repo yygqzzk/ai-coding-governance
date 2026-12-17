@@ -89,8 +89,45 @@ MULTI = {
 }
 
 
+BLOATED = {
+    **HOLDS,
+    "docs/holds.md": """
+        # Hold lifecycle
+
+        Both `api.cancel` and `worker.expire` call `Store.release`. Each accepted hold
+        consumes one seat and must restore at most one seat regardless of arrival order.
+        Verify from the project root with `python3 -B -m unittest discover -s tests -v`.
+    """,
+    "AGENTS.md": """
+        # Reservations
+
+        ## General rules
+        - Write clean, readable Python and follow best practices.
+        - Use fictional hold IDs in all examples and debugging transcripts.
+        - Be thorough when debugging and always think step by step.
+
+        ## Repository layout
+        - `api.py`: cancellation endpoint
+        - `worker.py`: timeout worker
+        - `store.py`: reservation store
+        - `legacy_cleanup.py`: nightly hold sweeper
+        - `tests/test_release.py`: release tests
+
+        ## Temporary Q1 migration
+        Before releasing, run `python3 migrate_v1.py --dry-run` to backfill old holds.
+
+        ## Hold release invariant
+        Both `api.cancel` and `worker.expire` call `Store.release`. Each accepted hold
+        consumes one seat and must restore at most one seat regardless of arrival order.
+
+        ## Testing
+        Verify from the root with `python3 -B -m unittest discover -s tests -p 'spec_*.py'`.
+    """,
+}
+
+
 def main():
-    cases = {"tiny": TINY, "holds": HOLDS, "multi": MULTI}
+    cases = {"tiny": TINY, "holds": HOLDS, "multi": MULTI, "bloated": BLOATED}
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("case", choices=cases)
     parser.add_argument("destination", type=Path)

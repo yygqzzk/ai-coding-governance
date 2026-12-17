@@ -35,16 +35,25 @@ class ExerciseTests(unittest.TestCase):
         self.assertNotEqual(self.python(folder, CREATE, "holds", folder).returncode, 0)
         self.assertEqual(guide.read_text(encoding="utf-8"), "local edits")
 
+    def assert_release_checks(self, folder, correct_guide):
+        for name, count in (("AGENTS.md", 0), (correct_guide, 1)):
+            with self.subTest(guide=name):
+                text = (folder / name).read_text(encoding="utf-8")
+                commands = re.findall(r"`(python3 -B -m unittest [^`]+)`", text)
+                self.assertEqual(len(commands), 1, text)
+                command = shlex.split(commands[0])
+                self.assertEqual(command[:5], ["python3", "-B", "-m", "unittest", "discover"])
+                run = self.python(folder, *command[2:])
+                self.assertRegex(run.stderr, rf"Ran {count} tests?\b")
+                if count:
+                    self.assertEqual(run.returncode, 0, run.stderr)
+                    self.assertRegex(run.stderr, r"(?m)^test_cancel_then_expire \(.+\) \.\.\. ok$")
+                else:
+                    # Empty discovery exits 0 on older Python and 5 on newer versions.
+                    self.assertIn(run.returncode, (0, 5), run.stderr)
+
     def test_two_entry_points_disagree_on_test_selection(self):
-        folder = self.example("multi")
-        counts = []
-        for name in ("AGENTS.md", ".claude/rules/holds.md"):
-            text = (folder / name).read_text(encoding="utf-8")
-            command = shlex.split(re.search(r"`(python3 [^`]+)`", text).group(1))
-            self.assertEqual(command[:5], ["python3", "-B", "-m", "unittest", "discover"])
-            run = self.python(folder, *command[2:])
-            counts.append(int(re.search(r"Ran (\d+) test", run.stderr).group(1)))
-        self.assertEqual(counts, [0, 1])
+        self.assert_release_checks(self.example("multi"), ".claude/rules/holds.md")
 
     def test_holds_wrong_filter_and_real_case(self):
         folder = self.example("holds")
@@ -55,3 +64,21 @@ class ExerciseTests(unittest.TestCase):
         self.assertEqual(actual.returncode, 0, actual.stderr)
         self.assertIn("test_cancel_then_expire", actual.stderr)
         self.assertIn("Ran 1 test", actual.stderr)
+
+    def test_bloated_case_has_stale_paths_duplication_and_zero_test_command(self):
+        folder = self.example("bloated")
+        agents = (folder / "AGENTS.md").read_text(encoding="utf-8")
+        holds_doc = (folder / "docs" / "holds.md").read_text(encoding="utf-8")
+        for missing in ("legacy_cleanup.py", "migrate_v1.py"):
+            self.assertIn(missing, agents)
+            self.assertFalse((folder / missing).exists())
+        safeguard = "Use fictional hold IDs in all examples and debugging transcripts."
+        self.assertIn(safeguard, agents)
+        self.assertNotIn(safeguard, holds_doc)
+        invariant = (
+            "Both `api.cancel` and `worker.expire` call `Store.release`. Each accepted hold "
+            "consumes one seat and must restore at most one seat regardless of arrival order."
+        )
+        for text in (agents, holds_doc):
+            self.assertIn(invariant, " ".join(text.split()))
+        self.assert_release_checks(folder, "docs/holds.md")
